@@ -1,0 +1,61 @@
+# ---------------------------------------------------------------------------------------------------------------------
+# Project: gaussian-isosurfaces
+# Author:  Rohin Gosling
+#
+# Description:
+#
+#   Python (PyVista / VTK) port of the two MATLAB metaball animations. Packaging + dependency
+#   declaration for the gaussian_isosurfaces package; the runtime dependencies are declared here.
+#
+#   Dependency decision: the cp314 wheel floor for VTK is 9.6.0, so vtk>=9.6 lets this stack
+#   install on the system-default CPython 3.14 as well as 3.12.
+# ---------------------------------------------------------------------------------------------------------------------
+
+[build-system]
+requires      = [ "hatchling" ]
+build-backend = "hatchling.build"
+
+[project]
+name           = "gaussian-isosurfaces"
+description     = "Animated Gaussian-field metaball isosurfaces (PyVista / VTK port of the MATLAB originals)."
+requires-python = ">=3.10"
+authors         = [ { name = "Rohin Gosling" } ]
+dynamic         = [ "version" ]
+
+dependencies = [
+    "numpy>=1.24",
+    "pyvista>=0.48",
+    "vtk>=9.6",
+    "imageio-ffmpeg>=0.5",
+]
+
+[project.optional-dependencies]
+
+# Optional colour utilities / diagnostic plotting.
+viz = [
+    "matplotlib>=3.7",
+]
+
+# Test + dev environment. scikit-image is REQUIRED here (not merely optional): the VTK-vs-skimage
+# backend-agreement check is a required acceptance test, so its dependency must be present in the
+# test environment. cp314 wheels for scikit-image start at 0.26.0.
+dev = [
+    "scikit-image>=0.26",
+    "pytest>=8",
+    "matplotlib>=3.7",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+gaussian-isosurfaces = "gaussian_isosurfaces.cli:main"
+
+[tool.hatch.version]
+path = "gaussian_isosurfaces/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = [ "gaussian_isosurfaces" ]
+
+[tool.pytest.ini_options]
+testpaths   = [ "tests" ]
+addopts     = "-ra"
+python_files = [ "test_*.py" ]
